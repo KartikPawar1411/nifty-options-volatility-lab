@@ -1,0 +1,65 @@
+# nifty-options-volatility-lab runtime configuration.
+# Environment variables prefixed NIFTYVOL_ override the [runtime] keys (see .env.example).
+# Nothing in this file is secret.
+
+[runtime]
+data_dir = "data"
+log_level = "INFO"
+log_format = "console"       # "json" for machine-readable logs
+http_timeout_s = 30
+http_min_interval_s = 1.0    # politeness throttle between requests to the same host
+http_max_retries = 3
+user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+market_timezone = "Asia/Kolkata"
+
+[sources.nse]
+fo_bhavcopy_url = "https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_{yyyymmdd}_F_0000.csv.zip"
+index_close_url = "https://nsearchives.nseindia.com/content/indices/ind_close_all_{ddmmyyyy}.csv"
+
+[sources.ccil]
+zcyc_url = "https://www.ccilindia.com/zcyc-parameters"
+tenor_yields_url = "https://www.ccilindia.com/tenorwise-indicative-yields"
+money_market_url = "https://www.ccilindia.com/money-market-rates-and-volumes-most-liquid-tenor-"
+spot_usdinr_url = "https://www.ccilindia.com/spot-rates-inr-usd-"
+terms_note = "CCIL does not authorize commercial use of website data without written permission."
+
+[sources.rbi]
+press_release_rss = "https://www.rbi.org.in/pressreleases_rss.xml"
+
+[history]
+index_close_start = "2025-01-01"
+fo_bhavcopy_start = "2026-05-01"
+
+[options]
+underlyings = ["NIFTY", "BANKNIFTY"]
+min_premium_points = 0.5      # discard quotes below this (tick-size noise dominates IV)
+min_contracts_traded = 1      # settlement prices of untraded strikes are exchange-theoretical
+expiry_cutoff_hour = 15
+expiry_cutoff_minute = 30
+min_days_to_expiry = 2        # IV of options with < 2 calendar days is dominated by microstructure
+# Used ONLY if no other INR rate is available (see [rates] and docs/METHODOLOGY.md).
+fallback_discount_rate_pct = 5.5
+
+[rates]
+# Optional: path to the risk-free curve exported by indian-gsec-rates-monitor
+# (data/processed/exports/risk_free_curve.parquet in that repository). Leave empty to use this
+# repository's own CCIL / RBI rate ingestion. Can also be set with NIFTYVOL_RISK_FREE_CURVE.
+external_curve_path = ""
+
+[backtest]
+# Delta-hedged ATM straddle, one cycle per monthly expiry. The costs below are ASSUMPTIONS
+# (not market data) — set them to your broker's charges and the statutory rates in force.
+side = -1                          # -1 = sell the straddle, +1 = buy it
+option_half_spread_points = 0.5    # index points per option unit paid at entry
+futures_cost_bp = 0.5              # bp of notional per futures unit traded when re-hedging
+stt_sell_option_pct = 0.1          # % of premium on options sold (assumed rate; verify)
+
+[validation]
+yield_min_pct = -1.0
+yield_max_pct = 20.0
+usdinr_min = 40.0
+usdinr_max = 200.0
+iv_min = 0.01
+iv_max = 3.0
+robust_z_outlier = 6.0        # |robust z| of daily change above this is flagged, never dropped
+stale_days_warning = 3        # trading days since last observation before a series is flagged stale

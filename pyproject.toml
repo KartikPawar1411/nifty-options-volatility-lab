@@ -1,0 +1,108 @@
+[project]
+name = "nifty-options-volatility-lab"
+version = "1.0.0"
+description = "NIFTY/BANKNIFTY implied-volatility surface lab with a C++17 Black-76 pricing core (pybind11)."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Kartik Pawar" }]
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.26",          # vectorised numerics
+    "pandas>=2.2",          # tabular time series
+    "scipy>=1.13",          # root finding, optimisation, statistics
+    "plotly>=5.24",         # interactive charts
+    "kaleido>=0.2.1",       # static PNG export of report charts
+    "duckdb>=1.1",          # embedded analytical store
+    "pyarrow>=17",          # Parquet storage
+    "pydantic>=2.9",        # typed settings and record schemas
+    "requests>=2.32",       # HTTP ingestion
+    "lxml>=5.3",            # HTML table parsing
+    "openpyxl>=3.1",        # manual import of official Excel exports
+    "tzdata>=2024.1",       # IANA tz database on Windows (Asia/Kolkata)
+    "streamlit>=1.40",      # dashboard
+]
+
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.13"]
+build-backend = "scikit_build_core.build"
+
+[tool.scikit-build]
+wheel.packages = ["src/nifty_vol_lab"]
+cmake.version = ">=3.20"
+cmake.build-type = "Release"
+build-dir = "build/{wheel_tag}"
+minimum-version = "0.10"
+
+[tool.uv]
+# rebuild the C++ extension when its sources change (tests do not trigger a rebuild)
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "CMakeLists.txt" },
+    { file = "cpp/bindings.cpp" },
+    { file = "cpp/src/**/*.cpp" },
+    { file = "cpp/include/**/*.hpp" },
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-requests>=2.32",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["data", "reports", ".venv", "build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "PL", "RUF", "NPY", "PD", "DTZ"]
+ignore = [
+    "PLR0913",  # analytics functions take many explicit, typed parameters by design
+    "PLR2004",  # financial constants (365, 100, 1e4) are documented inline
+    "RUF001", "RUF002", "RUF003",  # Greek letters / math symbols in docs are intentional
+    "N803", "N806",  # math notation (K, F, T) in pricing signatures
+    "PLR0915", "PLR0912",
+    "PLR0917",  # pricing kernels take (F, K, T, sigma, df, is_call) positionally
+    "N812",     # `import curves as C` mirrors the math notation in docs
+    "PLC0415",  # heavy optional deps imported where used
+    "PLW0603",  # one module-level flag in logging configuration
+    "PD010",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "S101", "DTZ001", "E501"]
+"app.py" = ["E501"]
+"scripts/report_outputs.py" = ["E501"]  # Markdown note templates
+
+[tool.mypy]
+python_version = "3.12"
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+exclude = ["build/", "data/", "reports/"]
+mypy_path = "src"
+explicit_package_bases = true
+
+# pandas-stubs types every DataFrame cell as a wide Scalar union (~100 false positives on
+# itertuples()/iloc access); pandas & co. are treated as Any, our own code is still checked.
+[[tool.mypy.overrides]]
+module = ["pandas", "pandas.*", "plotly.*", "streamlit.*", "duckdb.*", "statsmodels.*",
+          "sklearn.*", "scipy.*", "lxml.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+markers = [
+    "integration: tests that run the full pipeline against a temporary synthetic store",
+    "network: tests that hit live official endpoints (deselected by default)",
+]
+addopts = "-ra -m 'not network'"
+filterwarnings = ["error::FutureWarning"]

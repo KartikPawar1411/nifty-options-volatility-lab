@@ -1,0 +1,40 @@
+# --- environments & build artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+_skbuild/
+*.pyd
+*.so
+*.dll
+*.exe
+
+# --- secrets / local config / cookies
+.env
+config/local.toml
+*.cookies
+cookies.txt
+.claude/settings.local.json
+
+# --- market data: never committed (source terms restrict redistribution; re-downloadable)
+data/raw/**
+!data/raw/**/
+!data/raw/**/.gitkeep
+data/processed/**
+!data/processed/.gitkeep
+*.duckdb
+*.duckdb.wal
+
+# --- editor / OS / temp
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.tmp
+*.part
+*.log
