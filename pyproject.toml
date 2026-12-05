@@ -54,7 +54,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["data", "reports", ".venv", "build"]
+extend-exclude = ["data", "reports", ".venv", "build", "design"]  # design/ holds presentation build scripts, not the package
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "PL", "RUF", "NPY", "PD", "DTZ"]
