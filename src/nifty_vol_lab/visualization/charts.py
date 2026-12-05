@@ -13,10 +13,10 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-# Muted, colour-blind-aware categorical palette (Okabe-Ito derived), first colour = primary.
-PALETTE = ["#4C9BE8", "#E69F00", "#56B4A9", "#CC79A7", "#D55E00", "#9AA5B1", "#F0E442", "#0072B2"]
-POS = "#56B4A9"
-NEG = "#D55E00"
+# Corporate palette: navy and blue first; amber and red also differ in lightness, not hue alone.
+PALETTE = ["#1F5AA6", "#D97706", "#0A2540", "#7F9CC2", "#B42318", "#5E6878", "#A9C1E0", "#2F855A"]
+POS = "#1F5AA6"
+NEG = "#B42318"
 GRID = "rgba(128,128,128,0.18)"
 
 
@@ -240,7 +240,7 @@ def add_hline(fig: go.Figure, y: float, label: str, dash: str = "dot") -> go.Fig
         y=y,
         line_dash=dash,
         line_width=1,
-        line_color="#9AA5B1",
+        line_color="#5E6878",
         annotation_text=label,
         annotation_position="top left",
         annotation_font_size=10,

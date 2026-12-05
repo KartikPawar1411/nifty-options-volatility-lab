@@ -128,9 +128,24 @@ scripts/        ingest.py · build_reports.py · report_outputs.py
 tests/          unit · integration · fixtures (synthetic, generated in memory)
 docs/           METHODOLOGY · DATA_DICTIONARY · DATA_SOURCES · ARCHITECTURE · RESEARCH_NOTE · INTERVIEW_GUIDE
 reports/        generated charts, CSV tables, research note
+design/         presentation layer: web deck, one-pager and dashboard concept (build_design.py)
 data/           raw/ processed/ reference/   (contents git-ignored)
 cpp/           nvlcore C++ sources, bindings, tests;  CMakeLists.txt at the root
 ```
+
+## Presentation design
+
+`design/` adds a presentation layer in the same navy and blue palette as the dashboard.
+`python design/build_design.py` regenerates it from the committed `reports/` outputs (daily vol table, the latest expiry table and the research note); it fetches nothing and changes no data, and it checks that the note's straddle totals tie to its own table.
+
+- `design/slides/project/`: an 8-slide web deck (one HTML file per slide plus a shared `deck.css`)
+- `design/canvas/project/`: a one-pager (`Main.dc.html`) and a dashboard concept (`Dashboard.dc.html`)
+
+Every figure is a measured result from NSE data to 2026-11-27; the straddle results are descriptive, not a strategy.
+
+| One-pager | Deck |
+|---|---|
+| ![One-pager](design/preview/one_pager.png) | ![Deck slides](design/preview/deck_slides_1.png) |
 
 ## Limitations
 

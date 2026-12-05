@@ -1,0 +1,51 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-05T12:42:20Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "NIFTY Options Volatility Lab - 27 November 2026",
+ "order": [
+  "cover",
+  "summary",
+  "term",
+  "replication",
+  "straddle_nifty",
+  "straddle_banknifty",
+  "risk",
+  "method"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s1": {
+   "description": "Today",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "Term structure and checks",
+   "start": "term"
+  },
+  "s3": {
+   "description": "Straddle and risk",
+   "start": "straddle_nifty"
+  },
+  "s4": {
+   "description": "Method",
+   "start": "method"
+  }
+ },
+ "faces": {
+  "plex": {
+   "family": "IBM Plex Sans",
+   "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+  }
+ },
+ "designSystems": []
+}

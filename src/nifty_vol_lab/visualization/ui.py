@@ -20,22 +20,22 @@ _CSS = """
 h1 {font-size: 1.35rem !important; font-weight: 600 !important; margin-bottom: 0 !important;}
 h2 {font-size: 1.05rem !important; font-weight: 600 !important; margin-top: 0.6rem !important;}
 h3 {font-size: 0.95rem !important; font-weight: 600 !important;}
-.mdl-sub {color: rgba(140,150,160,1); font-size: 0.82rem; margin-bottom: 0.4rem;}
-.mdl-fresh {font-size: 0.80rem; padding: 6px 10px; border-left: 3px solid #4C9BE8;
-            background: rgba(76,155,232,0.08); margin: 4px 0 10px 0;
+.mdl-sub {color: #5E6878; font-size: 0.82rem; margin-bottom: 0.4rem;}
+.mdl-fresh {font-size: 0.80rem; padding: 6px 10px; border-left: 3px solid #1F5AA6;
+            background: rgba(31,90,166,0.08); margin: 4px 0 10px 0;
             font-variant-numeric: tabular-nums;}
-.mdl-fresh.stale {border-left-color: #E69F00; background: rgba(230,159,0,0.10);}
+.mdl-fresh.stale {border-left-color: #D97706; background: rgba(217,119,6,0.10);}
 .mdl-kpis {display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
            gap: 1px; background: rgba(128,128,128,0.25); border: 1px solid rgba(128,128,128,0.25);
            margin-bottom: 10px;}
-.mdl-kpi {background: var(--background-color, #0e1117); padding: 6px 9px;}
-.mdl-kpi .l {font-size: 0.70rem; color: rgba(140,150,160,1); text-transform: uppercase;
+.mdl-kpi {background: var(--background-color, #FFFFFF); padding: 6px 9px;}
+.mdl-kpi .l {font-size: 0.70rem; color: #5E6878; text-transform: uppercase;
              letter-spacing: 0.03em; white-space: nowrap; overflow: hidden;
              text-overflow: ellipsis;}
 .mdl-kpi .v {font-size: 1.02rem; font-weight: 600; font-variant-numeric: tabular-nums;}
-.mdl-kpi .d {font-size: 0.72rem; font-variant-numeric: tabular-nums; color: rgba(140,150,160,1);}
-.mdl-kpi .d.pos {color: #56B4A9;} .mdl-kpi .d.neg {color: #D55E00;}
-.mdl-note {font-size: 0.78rem; color: rgba(140,150,160,1);}
+.mdl-kpi .d {font-size: 0.72rem; font-variant-numeric: tabular-nums; color: #5E6878;}
+.mdl-kpi .d.pos {color: #1F5AA6;} .mdl-kpi .d.neg {color: #B42318;}
+.mdl-note {font-size: 0.78rem; color: #5E6878;}
 div[data-testid="stDataFrame"] {font-variant-numeric: tabular-nums;}
 </style>
 """

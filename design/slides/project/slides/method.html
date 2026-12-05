@@ -1,0 +1,6 @@
+<section id="method" class="dark">
+<p class="eyebrow">Method and caveats</p>
+<h2>Exchange closes, fitted smiles, no look-ahead</h2>
+<ul class="points onDark"><li>Bhavcopy closing prices are non-synchronous 30-minute VWAPs with no bid/ask.</li><li>Forwards come from put-call parity; the discount factor uses an observed INR overnight rate.</li><li>Static-arbitrage violations in closing prices are counted as data-quality flags, not trades.</li><li>Event risk (RBI policy, budget, global shocks) is not modelled; ACT/365 calendar time.</li><li>Raw data are not redistributed; the scripts re-download everything.</li></ul>
+<div class="foot"><p>NSE F&amp;O and index bhavcopies · 143 sessions to 2026-11-27 · measured results, not forecasts</p><p class="pg"></p></div>
+</section>
