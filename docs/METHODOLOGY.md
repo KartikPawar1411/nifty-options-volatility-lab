@@ -16,7 +16,7 @@ For every NSE trading session in the loaded window and for NIFTY and BANKNIFTY:
 | Positioning | Put-call ratios (OI, volume), open interest by strike, max pain |
 | Diagnostics | Static-arbitrage violations, parity-forward dispersion, box-spread rate |
 
-**Why it matters.** The implied-vol surface is the price list of an options desk: its level
+The implied-vol surface is the price list of an options desk: its level
 (ATM), skew (RR25) and convexity (BF25) are what market makers quote and risk-manage, and the
 gap between implied and realised volatility is the variance risk premium that option sellers
 earn and buyers pay.
