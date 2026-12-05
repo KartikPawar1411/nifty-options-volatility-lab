@@ -129,7 +129,7 @@ K.deck(ROOT / "design" / "slides", "NIFTY Options Volatility Lab - 27 November 2
 kp = [("NIFTY", f(last["spot"], 1), "index close"), ("30d ATM IV", f"{f(last['cm30_atm_vol_pct'])}%", "constant maturity"),
       ("India VIX", f"{f(last['india_vix_close'])}%", f"model-free {f(last['vix_style_30d_pct'])}%"),
       ("RV 21d", f"{f(last['rv21_cc_pct'])}%", "close to close"), ("M1 RR25", f"{sg(m1['m1_rr25_pct'])}", f"vol · {rr_pct}th percentile")]
-onepager = {"page_title": "NIFTY volatility one-pager", "h": 1220, "board": "Volatility one-pager", "eyebrow": "Volatility research · NSE bhavcopies",
+onepager = {"page_title": "NIFTY volatility one-pager", "h": 850, "board": "Volatility one-pager", "eyebrow": "Volatility research · NSE bhavcopies",
             "title": f"NIFTY 30-day implied vol {f(last['cm30_atm_vol_pct'])}%, below realised",
             "subline": f"Data to {asof} · {sessions} sessions · measured, not forecast",
             "rec_title": "Reading the data", "rec_lines": [("Smiles:", "SVI fits to closing prices"), ("Straddles:", "descriptive, few cycles")],
@@ -146,7 +146,7 @@ months = sorted({r["trade_date"][:7] for r in nifty})
 MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 mlab = lambda m: f"{MON[int(m[5:7]) - 1]} {m[2:4]}"  # noqa: E731
 avg = [sum(float(r["cm30_atm_vol_pct"]) for r in nifty if r["trade_date"][:7] == m) / sum(r["trade_date"][:7] == m for r in nifty) for m in months]
-dash = {"page_title": "NIFTY volatility dashboard concept", "h": 1400, "board": "Volatility dashboard concept", "brand": "NIFTY Volatility Lab", "tag": "NSE data",
+dash = {"page_title": "NIFTY volatility dashboard concept", "h": 1090, "board": "Volatility dashboard concept", "brand": "NIFTY Volatility Lab", "tag": "NSE data",
         "toggles": ["NIFTY", "BANKNIFTY"], "toggle_label": "Underlying",
         "nav": ["Overview", "Smile", "Term structure", "Skew history", "VIX replication", "IV vs RV", "Straddle P&L", "Risk", "Data health"],
         "side_note": ("Coverage", f"{sessions} sessions", f"{first_day} to {asof}; {smiles} smiles"),
