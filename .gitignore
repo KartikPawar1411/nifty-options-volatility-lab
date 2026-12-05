@@ -19,7 +19,6 @@ _skbuild/
 config/local.toml
 *.cookies
 cookies.txt
-.claude/settings.local.json
 
 # --- market data: never committed (source terms restrict redistribution; re-downloadable)
 data/raw/**

@@ -1,6 +1,6 @@
-# CLAUDE.md — nifty-options-volatility-lab
+# Contributing to nifty-options-volatility-lab
 
-Permanent rules for anyone (human or agent) changing this repository.
+Permanent rules for anyone changing this repository.
 
 ## What this is
 Implied-volatility surfaces for NIFTY and BANKNIFTY from NSE end-of-day data, priced with a C++17 Black-76 core exposed through pybind11. Single Python package `src/nifty_vol_lab`; dashboard `app.py`; CLI in `scripts/`.
