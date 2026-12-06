@@ -149,5 +149,29 @@ table.onDark { color: var(--body); }
 .rec li { margin-top: 14px; padding-left: 34px; position: relative; }
 .rec li::before { content: ''; position: absolute; left: 0; top: 13px; width: 12px; height: 12px; background: var(--ink); }
 
+/* density steps: corp_kit picks the largest step whose content still fits above the footer */
+section.light.f1 table.t24 { font-size: 26px; }
+section.light.f2 table.t24 { font-size: 28px; }
+section.light.f3 table.t24 { font-size: 30px; }
+section.light.f1 td { padding: 13px 16px; } section.light.f1 th { padding: 14px 16px; }
+section.light.f2 td { padding: 16px 18px; } section.light.f2 th { padding: 16px 18px; }
+section.light.f3 td { padding: 19px 20px; } section.light.f3 th { padding: 18px 20px; }
+section.light.f1 .hbars, section.light.f1 .hbars.tight { gap: 22px; } section.light.f1 .hbars .track { min-height: 50px; } section.light.f1 .hbars .bar { height: 42px; }
+section.light.f2 .hbars, section.light.f2 .hbars.tight { gap: 26px; } section.light.f2 .hbars .track { min-height: 56px; } section.light.f2 .hbars .bar { height: 46px; }
+section.light.f3 .hbars, section.light.f3 .hbars.tight { gap: 30px; } section.light.f3 .hbars .track { min-height: 62px; } section.light.f3 .hbars .bar { height: 50px; }
+section.light.f1 .hl-label, section.light.f1 .bv { font-size: 27px; }
+section.light.f2 .hl-label, section.light.f2 .bv { font-size: 28px; }
+section.light.f3 .hl-label, section.light.f3 .bv { font-size: 30px; }
+section.light.f1 .card { padding: 32px 36px; } section.light.f1 .card .num { font-size: 58px; } section.light.f1 .card .label, section.light.f1 .card .sub { font-size: 25px; }
+section.light.f2 .card { padding: 36px 40px; } section.light.f2 .card .num { font-size: 62px; } section.light.f2 .card .label, section.light.f2 .card .sub { font-size: 26px; }
+section.light.f3 .card { padding: 40px 44px; } section.light.f3 .card .num { font-size: 66px; } section.light.f3 .card .label, section.light.f3 .card .sub { font-size: 27px; }
+section.light.f1 .points { font-size: 31px; } section.light.f1 .points.small { font-size: 27px; }
+section.light.f2 .points { font-size: 32px; } section.light.f2 .points.small { font-size: 28px; }
+section.light.f3 .points { font-size: 33px; } section.light.f3 .points.small { font-size: 29px; }
+section.light.f1 .stat { padding: 26px 0; } section.light.f1 .stat .num { font-size: 58px; } section.light.f1 .stat .sub { font-size: 25px; }
+section.light.f2 .stat { padding: 30px 0; } section.light.f2 .stat .num { font-size: 62px; } section.light.f2 .stat .sub { font-size: 26px; }
+section.light.f3 .stat { padding: 34px 0; } section.light.f3 .stat .num { font-size: 66px; } section.light.f3 .stat .sub { font-size: 27px; }
+section.light.f1 .rec ul { font-size: 29px; } section.light.f2 .rec ul { font-size: 30px; } section.light.f3 .rec ul { font-size: 31px; }
+
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 .rise { animation: rise 400ms ease-out both; animation-delay: calc(var(--i) * 80ms); }

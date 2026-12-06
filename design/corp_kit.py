@@ -97,6 +97,87 @@ def _bars(rows, kind="hbars"):
         for i, (lab, v, d, c) in enumerate(rows)) + "</div>\n"
 
 
+# ---------------------------------------------------------------- density
+# Slides are 1920x1080. A light slide's content runs from y=150 to the footer rule; the kit sizes tables, bars,
+# cards and bullets at the largest of four steps whose estimated height still fits, so short content no longer
+# leaves the lower half empty. The step sizes mirror corp_deck.css (section.f1-f3); the estimates are conservative,
+# and the rendered slides are checked for overflow before publishing.
+BUDGET = 790  # px from the top padding to just above the footer
+_TBL = [(24, 10, 12), (26, 13, 14), (28, 16, 16), (30, 19, 18)]  # font, cell padding, header padding
+_BAR = [(44, 18, 26), (50, 22, 27), (56, 26, 28), (62, 30, 30)]  # row height, gap, font
+_CARD = [(28, 54, 24), (32, 58, 25), (36, 62, 26), (40, 66, 27)]  # padding, figure, label/sub font
+_PTS = [(30, 26), (31, 27), (32, 28), (33, 29)]  # bullet font, small bullet font
+_STAT = [(22, 54, 24), (26, 58, 25), (30, 62, 26), (34, 66, 27)]  # padding, figure, sub font
+
+
+def _lines(text, font, width, em=0.52):
+    return max(1, -(-int(len(str(text)) * font * em) // max(int(width), 1)))
+
+
+def _h_table(header, rows, width, widths, k):
+    fs, pad, hpad = _TBL[k]
+    ws = [w / 100 * width for w in (widths or [100 / len(header)] * len(header))]
+    hh = max(_lines(c, fs, w - 2 * pad, 0.58) for c, w in zip(header, ws, strict=False)) * fs * 1.15 + 2 * hpad
+    body = sum(max(_lines(c, fs, w - 2 * pad) for c, w in zip(r, ws, strict=False)) * fs * 1.15 + 2 * pad + 1 for r in rows)
+    return hh + body
+
+
+def _h_points(items, width, k, small=False):
+    fs = _PTS[k][1 if small else 0]
+    return sum(_lines(i, fs, width - 40) * fs * 1.4 + 14 for i in items or [])
+
+
+def _h_cards(cards, k):
+    pad, num, fs = _CARD[k]
+    w = 1664 / max(len(cards), 1) - 2 * pad
+    if any(len(str(b)) * num * 0.5 > w for _, b, _ in cards):  # a key figure must stay on one line
+        return 10_000
+    return 7 + max(2 * pad + _lines(a, fs, w, 0.66) * fs * 1.25 + 16 + num * 1.1 + _lines(c, fs, w) * fs * 1.3 for a, _, c in cards)
+
+
+def _h_bars(rows, k):
+    row, gap, fs = _BAR[k]
+    return sum(max(row, _lines(r[0], fs, 460) * fs * 1.2) for r in rows) + gap * (len(rows) - 1)
+
+
+def _h_stats(stats, width, k):
+    pad, num, fs = _STAT[k]
+    return 6 + sum(2 * pad + num * 1.1 + 4 + _lines(a, fs, width) * fs * 1.3 + 1 for a, _ in stats)
+
+
+def _fit(s):
+    """Largest density step (0-3) whose estimated content height fits the slide; raw and hero slides keep step 0."""
+    t = s["type"]
+    if t in ("raw", "hero", "cover"):
+        return 0
+    room = BUDGET - (_lines(s["title"], 48, 1664, 0.55) * 55 + 21) - (56 if s.get("eyebrow") else 0) - 32
+    gap = 32
+    for k in (3, 2, 1, 0):
+        if t == "kpi":
+            pts = s.get("points")
+            need = _h_cards(s["cards"], k) + (gap + _h_points(pts, 1664, k) if pts else 0)
+        elif t == "table":
+            pts = s.get("points")
+            need = _h_table(s["header"], s["rows"], 1664, s.get("widths"), k) + (gap + _h_points(pts, 1664, k, True) if pts else 0)
+        elif t == "bars":
+            need = _h_bars(s["rows"], k) + (gap + _h_cards(s["cards"], k) if s.get("cards") else 0)
+            need += gap + _lines(s["note"], 24, 1664, 0.5) * 24 * 1.4 if s.get("note") else 0
+        elif t == "split":
+            left = _h_table(s["header"], s["rows"], 1080, s.get("widths"), k)
+            right = _h_stats(s["side_cards"], 520, k) if s.get("side_cards") else _h_points(s.get("points"), 520, k, True)
+            need = max(left, right)
+        elif t == "recs":
+            fs = _PTS[k][0] - 2
+            need = max(62 + 40 + sum(_lines(i, fs, 760 - 90) * fs * 1.4 + 14 for i in items) for _, items in s["boxes"])
+        elif t == "points":
+            need = _h_points(s["points"], 1664, k)
+        else:
+            return 0
+        if need <= room:
+            return k
+    return 0
+
+
 def _slide_html(s, foot, label, sections, current):
     t, sid = s["type"], s["id"]
     if t == "cover":
@@ -135,7 +216,8 @@ def _slide_html(s, foot, label, sections, current):
     elif t == "raw":  # caller-built body (already has its h2); the kit adds header, footer and notes
         body = _hdr(label, sections, current) + s["body"] + "\n"
     notes = f'\n<aside>{e(s["notes"])}</aside>' if s.get("notes") else ""
-    return f'<section id="{sid}" class="light">\n{body}{_foot(foot)}{notes}\n</section>\n'
+    k = _fit(s)
+    return f'<section id="{sid}" class="light{f" f{k}" if k else ""}">\n{body}{_foot(foot)}{notes}\n</section>\n'
 
 
 def _contents(label, sections, starts):
@@ -290,17 +372,17 @@ def onepager_html(o):
         risks = (f'<div style="display: flex; flex-direction: column; gap: 8px">{_bar_head(o["risks_title"])}'
                  f'<div style="display: grid; grid-template-columns: repeat({len(o["risks"])}, minmax(0, 1fr)); border: 1px solid {RULE}">' + "".join(
                      f'<div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; {"border-left: 1px solid " + RULE if i else ""}">'
-                     f'<p style="margin: 0; font-size: 11px; color: {MUTED}">{e(a)}</p><p style="margin: 0; {F}; font-size: 18px; font-weight: 700; color: {NAVY}">{e(b)}</p>'
+                     f'<p style="margin: 0; font-size: 11px; color: {MUTED}">{e(a)}</p><p style="margin: 0; {F}; font-size: 18px; font-weight: 700; color: {NAVY}">{e(neg(b))}</p>'
                      f'<p style="margin: 0; font-size: 11px; color: {BODY}">{e(c)}</p></div>' for i, (a, b, c) in enumerate(o["risks"])) + "</div></div>\n")
     notes = ""
     if o.get("boxes"):
-        notes = (f'<div style="display: flex; flex-direction: column; gap: 4px">' + "".join(
+        notes = ('<div style="display: flex; flex-direction: column; gap: 4px">' + "".join(
             f'<p style="margin: 0; font-size: 11px; line-height: 1.45; color: {BODY}"><b style="color: {NAVY}">{e(a)}:</b> {e(b)}</p>' for a, b in o["boxes"]) + "</div>\n")
     foot = (f'<div style="display: flex; justify-content: space-between; gap: 24px; padding-top: 8px; border-top: 1px solid {RULE}">'
             f'<p style="margin: 0; font-size: 10px; line-height: 1.45; color: {MUTED}">Source: {e(o["foot"])}</p>'
             f'<p style="margin: 0; font-size: 10px; color: {MUTED}; white-space: nowrap">{DISCLAIMER}</p></div>\n')
     body = (f'<div style="width: 1200px; min-height: {o["h"]}px; box-sizing: border-box; background: #FFFFFF; {F}; color: {BODY}; display: flex; flex-direction: column">\n'
-            + head + f'<div style="padding: 24px 40px 24px; display: flex; flex-direction: column; gap: 20px">\n'
+            + head + '<div style="padding: 24px 40px 24px; display: flex; flex-direction: column; gap: 20px">\n'
             + _stat_strip(o["kpis"]) + cols + risks + notes + foot + "</div></div>")
     props = {"accent": {"editor": "color", "default": LIGHT, "options": [LIGHT, STEEL, "#C9D3DF"]}}
     return _dc(o["page_title"], body, props, 1200, o["h"])
