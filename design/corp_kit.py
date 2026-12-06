@@ -20,15 +20,9 @@ HL, NC = ' class="hl"', ' class="n"'
 FONT_HREF = "https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap"
 DISCLAIMER = "For discussion purposes only"
 CONF = "Strictly private and confidential"
-NOTICE = (
-    "These materials are an independent analysis prepared from the sources cited on each page. They were not prepared "
-    "by or on behalf of any bank, adviser or company named in them, and no company named in them has reviewed them.",
-    "Forecasts, scenarios and other forward-looking figures are illustrative analyst assumptions, not company guidance "
-    "or agreed transaction terms. Actual results may differ materially.",
-    "Nothing here is an offer, solicitation or recommendation to buy or sell any security, or investment, legal, tax "
-    "or accounting advice.",
-    "No representation or warranty is given as to accuracy or completeness. Figures may not sum because of rounding.",
-)
+NOTICE = ("Independent analysis from the sources cited on each page; not prepared by or for, or reviewed by, any bank, "
+          "adviser or company named. Forecasts and scenarios are illustrative assumptions, not company guidance or agreed "
+          "terms. Not an offer or investment advice.")
 
 _NEG = re.compile(r"^[−-]\s?((?:US\$|HK\$|SAR |Rs |RMB |₹|\$|€|£)?[\d,]*\.?\d+(?:\s?(?:%|x|bp|pp|cr|mn|bn|m|₹|vol pts))?)$")
 
@@ -234,13 +228,7 @@ def _contents(label, sections, starts):
     rows = "".join(f'<div class="toc-row rise" style="--i:{i}"><p class="toc-n">{i + 1}</p><p class="toc-t">{e(d)}</p><p class="toc-p">{starts[i]}</p></div>'
                    for i, (d, _) in enumerate(sections))
     return (f'<section id="contents" class="light">\n{_hdr(label, sections, None)}<h2>Table of contents</h2>\n'
-            f'<div class="toc">{rows}</div>\n{_foot(DISCLAIMER, "")}\n</section>\n')
-
-
-def _notice(label, sections):
-    paras = "".join(f"<p>{e(t)}</p>" for t in NOTICE)
-    return (f'<section id="notice" class="light">\n{_hdr(label, sections, None)}<h2>Important notice</h2>\n'
-            f'<div class="notice">{paras}</div>\n{_foot(DISCLAIMER, "")}\n</section>\n')
+            f'<div class="toc">{rows}</div>\n{_foot(NOTICE, "")}\n</section>\n')
 
 
 def deck(root, title, slides, foot, sections):
@@ -252,7 +240,7 @@ def deck(root, title, slides, foot, sections):
     label = title.split(" - ")[0]
     ids = [s["id"] for s in slides]
     starts = {st: ids.index(st) for _, st in sections}
-    order = [ids[0], "contents"] + ids[1:] + ["notice"]
+    order = [ids[0], "contents"] + ids[1:]
     page = {sid: order.index(sid) + 1 for sid in ids}
     sec_of = {}
     for k, (_, st) in enumerate(sections):
@@ -262,7 +250,6 @@ def deck(root, title, slides, foot, sections):
         (p / "slides" / f'{s["id"]}.html').write_text(_slide_html(s, foot, label, sections, sec_of.get(s["id"])), encoding="utf-8")
     first_body = [st if st != ids[0] else (ids[1] if len(ids) > 1 else st) for _, st in sections]
     (p / "slides" / "contents.html").write_text(_contents(label, sections, [page[x] for x in first_body]), encoding="utf-8")
-    (p / "slides" / "notice.html").write_text(_notice(label, sections), encoding="utf-8")
     secs = {f"s{i + 1}": {"description": d_, "start": st} for i, (d_, st) in enumerate(sections)}
     d = {"v": 5, "createdOnFiles": {"v": 1, "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")}, "lists": "css",
          "format": {"v": 1, "shared": ["project/deck.css"]}, "title": title, "order": order, "cover": order[0],

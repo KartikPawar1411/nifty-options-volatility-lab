@@ -45,8 +45,6 @@ section.cover { justify-content: center; gap: 36px; padding: 128px 128px 240px; 
 .lede { font-size: 34px; line-height: 1.4; color: var(--body); width: 1300px; padding-top: 28px; border-top: 3px solid var(--ink); }
 .conf-top { position: absolute; top: 72px; right: 128px; font-size: 22px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
 .cdate { font-size: 30px; color: var(--muted); }
-.notice { display: flex; flex-direction: column; gap: 28px; width: 1500px; }
-.notice p { font-size: 28px; line-height: 1.5; color: var(--body); }
 .coverband { position: absolute; left: 0; bottom: 0; width: 1920px; height: 150px; box-sizing: border-box; padding: 0 128px; background: var(--ink); display: flex; justify-content: space-between; align-items: center; }
 .coverband p { font-size: 26px; color: var(--paper); }
 .coverband .cb-r { color: var(--body-dark); font-style: italic; }
