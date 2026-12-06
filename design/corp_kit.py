@@ -19,6 +19,16 @@ TINT, ZEBRA = "#E4ECF6", "#F5F7FA"
 HL, NC = ' class="hl"', ' class="n"'
 FONT_HREF = "https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap"
 DISCLAIMER = "For discussion purposes only"
+CONF = "Strictly private and confidential"
+NOTICE = (
+    "These materials are an independent analysis prepared from the sources cited on each page. They were not prepared "
+    "by or on behalf of any bank, adviser or company named in them, and no company named in them has reviewed them.",
+    "Forecasts, scenarios and other forward-looking figures are illustrative analyst assumptions, not company guidance "
+    "or agreed transaction terms. Actual results may differ materially.",
+    "Nothing here is an offer, solicitation or recommendation to buy or sell any security, or investment, legal, tax "
+    "or accounting advice.",
+    "No representation or warranty is given as to accuracy or completeness. Figures may not sum because of rounding.",
+)
 
 _NEG = re.compile(r"^[−-]\s?((?:US\$|HK\$|SAR |Rs |RMB |₹|\$|€|£)?[\d,]*\.?\d+(?:\s?(?:%|x|bp|pp|cr|mn|bn|m|₹|vol pts))?)$")
 
@@ -48,8 +58,8 @@ def _numcols(rows, ncol):
 
 
 # ---------------------------------------------------------------- deck
-def _foot(foot):
-    return f'<div class="foot"><p class="src">Source: {e(foot)}</p><p class="pg"></p></div>'
+def _foot(foot, prefix="Source: "):
+    return f'<div class="foot"><p class="src">{prefix}{e(foot)}</p><p class="conf">Confidential</p><p class="pg"></p></div>'
 
 
 def _hdr(label, sections, current):
@@ -181,9 +191,9 @@ def _fit(s):
 def _slide_html(s, foot, label, sections, current):
     t, sid = s["type"], s["id"]
     if t == "cover":
-        inner = ('<div class="topbar" aria-hidden="true"></div>\n'
+        inner = (f'<div class="topbar" aria-hidden="true"></div>\n<p class="conf-top">{CONF}</p>\n'
                  f'<p class="kicker">{e(s["eyebrow"])}</p>\n<h1>{"<br>".join(e(x) for x in s["title"])}</h1>\n'
-                 f'<p class="lede">{e(s["lede"])}</p>\n'
+                 f'<p class="lede">{e(s["lede"])}</p>\n<p class="cdate">{datetime.now(UTC):%B %Y}</p>\n'
                  f'<div class="coverband"><p class="cb-l">Discussion materials · {e(s["tag"])}</p><p class="cb-r">{DISCLAIMER}</p></div>\n')
         return f'<section id="{sid}" class="cover">\n{inner}</section>\n'
     body = _hdr(label, sections, current) + (_head(s) if t != "raw" else "")
@@ -224,7 +234,13 @@ def _contents(label, sections, starts):
     rows = "".join(f'<div class="toc-row rise" style="--i:{i}"><p class="toc-n">{i + 1}</p><p class="toc-t">{e(d)}</p><p class="toc-p">{starts[i]}</p></div>'
                    for i, (d, _) in enumerate(sections))
     return (f'<section id="contents" class="light">\n{_hdr(label, sections, None)}<h2>Table of contents</h2>\n'
-            f'<div class="toc">{rows}</div>\n<div class="foot"><p class="src">{DISCLAIMER}</p><p class="pg"></p></div>\n</section>\n')
+            f'<div class="toc">{rows}</div>\n{_foot(DISCLAIMER, "")}\n</section>\n')
+
+
+def _notice(label, sections):
+    paras = "".join(f"<p>{e(t)}</p>" for t in NOTICE)
+    return (f'<section id="notice" class="light">\n{_hdr(label, sections, None)}<h2>Important notice</h2>\n'
+            f'<div class="notice">{paras}</div>\n{_foot(DISCLAIMER, "")}\n</section>\n')
 
 
 def deck(root, title, slides, foot, sections):
@@ -236,7 +252,7 @@ def deck(root, title, slides, foot, sections):
     label = title.split(" - ")[0]
     ids = [s["id"] for s in slides]
     starts = {st: ids.index(st) for _, st in sections}
-    order = [ids[0], "contents"] + ids[1:]
+    order = [ids[0], "contents"] + ids[1:] + ["notice"]
     page = {sid: order.index(sid) + 1 for sid in ids}
     sec_of = {}
     for k, (_, st) in enumerate(sections):
@@ -246,6 +262,7 @@ def deck(root, title, slides, foot, sections):
         (p / "slides" / f'{s["id"]}.html').write_text(_slide_html(s, foot, label, sections, sec_of.get(s["id"])), encoding="utf-8")
     first_body = [st if st != ids[0] else (ids[1] if len(ids) > 1 else st) for _, st in sections]
     (p / "slides" / "contents.html").write_text(_contents(label, sections, [page[x] for x in first_body]), encoding="utf-8")
+    (p / "slides" / "notice.html").write_text(_notice(label, sections), encoding="utf-8")
     secs = {f"s{i + 1}": {"description": d_, "start": st} for i, (d_, st) in enumerate(sections)}
     d = {"v": 5, "createdOnFiles": {"v": 1, "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")}, "lists": "css",
          "format": {"v": 1, "shared": ["project/deck.css"]}, "title": title, "order": order, "cover": order[0],
@@ -380,7 +397,7 @@ def onepager_html(o):
             f'<p style="margin: 0; font-size: 11px; line-height: 1.45; color: {BODY}"><b style="color: {NAVY}">{e(a)}:</b> {e(b)}</p>' for a, b in o["boxes"]) + "</div>\n")
     foot = (f'<div style="display: flex; justify-content: space-between; gap: 24px; padding-top: 8px; border-top: 1px solid {RULE}">'
             f'<p style="margin: 0; font-size: 10px; line-height: 1.45; color: {MUTED}">Source: {e(o["foot"])}</p>'
-            f'<p style="margin: 0; font-size: 10px; color: {MUTED}; white-space: nowrap">{DISCLAIMER}</p></div>\n')
+            f'<p style="margin: 0; font-size: 10px; color: {MUTED}; white-space: nowrap">{CONF} · {DISCLAIMER}</p></div>\n')
     body = (f'<div style="width: 1200px; min-height: {o["h"]}px; box-sizing: border-box; background: #FFFFFF; {F}; color: {BODY}; display: flex; flex-direction: column">\n'
             + head + '<div style="padding: 24px 40px 24px; display: flex; flex-direction: column; gap: 20px">\n'
             + _stat_strip(o["kpis"]) + cols + risks + notes + foot + "</div></div>")
@@ -444,7 +461,7 @@ def dashboard_html(d):
             + alert + _stat_strip(d["kpis"]) + chart + cards
             + f'<div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0 8px; border-top: 1px solid {RULE}">'
               f'<p style="margin: 0; font-size: 11px; line-height: 1.5; color: {MUTED}">Source: {e(d["foot"])}</p>'
-              f'<p style="margin: 0; font-size: 11px; color: {MUTED}; white-space: nowrap">{DISCLAIMER}</p></div></main>\n')
+              f'<p style="margin: 0; font-size: 11px; color: {MUTED}; white-space: nowrap">{CONF} · {DISCLAIMER}</p></div></main>\n')
     body = (f'<div style="min-height: 100vh; background: #F3F5F8; {F}; color: {BODY}">\n{top}'
             f'<div style="display: flex; flex-wrap: wrap; gap: 24px; max-width: 1440px; margin: 0 auto; padding: 24px 28px; box-sizing: border-box">\n{nav}{main}</div>\n</div>')
     return _dc(d["page_title"], body, {}, 1440, d["h"])

@@ -43,13 +43,18 @@ section.cover { justify-content: center; gap: 36px; padding: 128px 128px 240px; 
 .topbar { position: absolute; left: 0; top: 0; width: 1920px; height: 24px; background: var(--ink); }
 .kicker { font-size: 28px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--blue); }
 .lede { font-size: 34px; line-height: 1.4; color: var(--body); width: 1300px; padding-top: 28px; border-top: 3px solid var(--ink); }
+.conf-top { position: absolute; top: 72px; right: 128px; font-size: 22px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.cdate { font-size: 30px; color: var(--muted); }
+.notice { display: flex; flex-direction: column; gap: 28px; width: 1500px; }
+.notice p { font-size: 28px; line-height: 1.5; color: var(--body); }
 .coverband { position: absolute; left: 0; bottom: 0; width: 1920px; height: 150px; box-sizing: border-box; padding: 0 128px; background: var(--ink); display: flex; justify-content: space-between; align-items: center; }
 .coverband p { font-size: 26px; color: var(--paper); }
 .coverband .cb-r { color: var(--body-dark); font-style: italic; }
 
 /* footer */
 .foot { position: absolute; left: 128px; bottom: 44px; width: 1664px; display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; border-top: 1px solid var(--rule); padding-top: 14px; }
-.foot .src { font-size: 24px; line-height: 1.3; color: var(--muted); }
+.foot .src { flex: 1; font-size: 20px; line-height: 1.3; color: var(--muted); }
+.foot .conf { font-size: 18px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .foot .pg { min-width: 48px; height: 44px; box-sizing: border-box; padding: 0 10px; background: var(--ink); color: var(--paper); font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .foot .pg::after { content: counter(page); }
 

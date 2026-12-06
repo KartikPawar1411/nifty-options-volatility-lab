@@ -2,7 +2,7 @@
  "v": 5,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-06T07:42:49Z"
+  "at": "2026-12-06T09:19:50Z"
  },
  "lists": "css",
  "format": {
@@ -21,7 +21,8 @@
   "straddle_nifty",
   "straddle_banknifty",
   "risk",
-  "method"
+  "method",
+  "notice"
  ],
  "cover": "cover",
  "sections": {
